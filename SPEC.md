@@ -39,7 +39,7 @@ Percorsi: sempre `/` come separatore, UTF-8; i nomi con newline o tab sono rifiu
 `trama init | add <percorso>... | commit -m <msg> | log | diff [cs [cs]] | verifica | --help`. Uscite 0/1/2. Autore da `TRAMA_AUTORE` o utente di sistema.
 
 ## Stack e versioni
-Java **27** (Temurin 27+35, feature release del 2026-09-15, ultima GA su api.adoptium.net il 2026-10-31), installata senza amministratore in `E:\tools\jdk27`. La LTS e' la 25 (installata nel sistema: 25.0.5). Il codice non usa funzioni specifiche della 27: compila anche con la 25. La 27 non e' LTS e ha un periodo di aggiornamenti breve: se serve supporto lungo, passare alla LTS in CI e README. Build: `javac` e `jar` via `build.sh`/`build.ps1`. Test: harness proprio `trama.Prova`. CI: GitHub Actions (checkout v7.0.1, setup-java v6.1.0, fissate per SHA), Linux/Windows/macOS.
+Java **27** (Temurin 27+35, feature release del 2026-09-15, ultima GA su api.adoptium.net il 2026-10-31), installata senza amministratore in `E:\tools\jdk27`. La LTS e' la 25 (installata nel sistema: 25.0.5). Il codice non usa funzioni specifiche della 27: compila anche con la 25. La 27 non e' LTS e ha un periodo di aggiornamenti breve: se serve supporto lungo, passare alla LTS in CI e README. Build: `javac` e `jar` via `build.sh`/`build.ps1`. Test: harness proprio `trama.Prova`. CI: GitHub Actions (checkout v7.0.1, setup-java v6.1.0, fissate per SHA), solo Linux (minuti Actions limitati; Windows verificato in locale).
 
 ## Sicurezza
 - Integrita': ogni lettura verifica l'hash; `verifica` controlla tutto il raggiungibile.
