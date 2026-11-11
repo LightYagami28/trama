@@ -42,10 +42,14 @@ public final class Archivio {
             o.write((tipo + " " + dati.length + "\0").getBytes(StandardCharsets.UTF_8));
             o.write(dati);
         }
-        try { Files.move(tmp, p, StandardCopyOption.ATOMIC_MOVE); }
-        catch (FileAlreadyExistsException e) { Files.deleteIfExists(tmp); }
-        catch (IOException e) { if (!Files.exists(p)) throw e; Files.deleteIfExists(tmp); }
+        sposta(tmp, p);
         return h;
+    }
+
+    /** Sposta tmp su p; se fallisce ma p esiste gia (scrittura concorrente dello stesso oggetto) scarta tmp. */
+    static void sposta(Path tmp, Path p) throws IOException {
+        try { Files.move(tmp, p, StandardCopyOption.ATOMIC_MOVE); }
+        catch (IOException e) { if (!Files.exists(p)) throw e; Files.deleteIfExists(tmp); }
     }
 
     /** Legge l'oggetto e ne verifica l'integrita': l'hash ricalcolato deve coincidere. */

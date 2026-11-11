@@ -8,6 +8,8 @@ import java.util.*;
 
 /** Riga di comando: trama init|add|commit|log|diff|verifica. */
 public final class Cli {
+    private Cli() {}
+
     static final String AIUTO = String.join("\n",
         "Trama - versionamento proprietario (nucleo)",
         "Uso: trama <comando> [argomenti]",
