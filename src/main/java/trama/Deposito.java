@@ -93,7 +93,7 @@ public final class Deposito {
         scriviIndice(idx);
     }
 
-    private void aggiungiFile(SortedMap<String, String> idx, String rel, Path f) throws IOException {
+    void aggiungiFile(SortedMap<String, String> idx, String rel, Path f) throws IOException {
         if (rel.indexOf('\n') >= 0 || rel.indexOf('\t') >= 0) throw new IOException("nome file non supportato: " + rel);
         idx.put(rel, archivio.metti("blob", Files.readAllBytes(f)));
     }
@@ -155,9 +155,13 @@ public final class Deposito {
 
     /** Crea il changeset dall'indice e fa avanzare main con compare-and-swap. */
     public String commit(String messaggio, String autore) throws IOException {
+        return commit(messaggio, autore, testa());
+    }
+
+    /** Come commit, ma con il genitore atteso dato: se main nel frattempo e avanzato il commit fallisce. */
+    String commit(String messaggio, String autore, String genitore) throws IOException {
         if (messaggio == null || messaggio.isBlank()) throw new IOException("messaggio obbligatorio");
         if (autore.indexOf('\n') >= 0) throw new IOException("autore non valido");
-        String genitore = testa();
         String albero = scriviAlbero(leggiIndice(), "");
         if (genitore != null && leggiChangeset(genitore).albero().equals(albero)) throw new IOException("nulla da registrare");
         StringBuilder sb = new StringBuilder("albero " + albero + "\n");
