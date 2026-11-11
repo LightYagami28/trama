@@ -271,6 +271,143 @@ public final class Prova {
             uguali(2, cli(p, "add").codice());
         });
 
+        // ---- copertura dei casi limite ----
+        test("archivio: oggetti malformati, spostamento, hash non valido", () -> {
+            Path r = tmp();
+            Archivio a = new Archivio(r);
+            fallisce(() -> a.ha("zz"), "hash non valido");
+            // oggetti validi per zlib ma con intestazione sbagliata
+            String[] contenuti = {"senza-zero", "blob 99\0poco", "blob\0x", "blob 1\0y"};
+            for (String c : contenuti) {
+                String h = Archivio.hash("blob", "altro".getBytes());
+                Path f = r.resolve(h.substring(0, 2)).resolve(h.substring(2));
+                Files.createDirectories(f.getParent());
+                try (OutputStream o = new java.util.zip.DeflaterOutputStream(Files.newOutputStream(f))) {
+                    o.write(c.getBytes(StandardCharsets.UTF_8));
+                }
+                fallisce(() -> a.leggi(h), "corrotto");
+            }
+            // flusso zlib troncato
+            String h = Archivio.hash("blob", "trunc".getBytes());
+            Path f = r.resolve(h.substring(0, 2)).resolve(h.substring(2));
+            Files.createDirectories(f.getParent());
+            java.io.ByteArrayOutputStream z = new java.io.ByteArrayOutputStream();
+            try (OutputStream o = new java.util.zip.DeflaterOutputStream(z)) {
+                o.write("blob 5\0trunc".getBytes(StandardCharsets.UTF_8));
+            }
+            Files.write(f, Arrays.copyOf(z.toByteArray(), z.size() - 4));
+            fallisce(() -> a.leggi(h), "corrotto");
+            // sposta: tmp mancante ma destinazione presente -> scarto silenzioso; entrambe assenti -> errore
+            Path dest = r.resolve("dest");
+            Files.writeString(dest, "x");
+            Archivio.sposta(r.resolve("tmp-mancante"), dest);
+            fallisce(() -> Archivio.sposta(r.resolve("tmp-mancante"), r.resolve("dest-mancante")), "");
+        });
+        test("ref: blocco occupato, attesa, scadenza, interruzione, nomi e confronti", () -> {
+            Path dir = tmp();
+            Ref r = new Ref(dir);
+            fallisce(() -> r.leggi("a..b"), "non valido");
+            fallisce(() -> r.leggi("a b"), "non valido");
+            ok(r.cas("main", null, "a"), "crea");
+            ok(!r.cas("main", "zz", "b"), "atteso diverso dall'attuale");
+            // blocco tenuto da un altro e rilasciato dopo poco: l'attesa riesce
+            Files.createFile(dir.resolve("main.lock"));
+            Thread rilascia = new Thread(() -> {
+                try { Thread.sleep(150); Files.delete(dir.resolve("main.lock")); } catch (Exception e) { throw new IllegalStateException(e); }
+            });
+            rilascia.start();
+            ok(r.cas("main", "a", "b"), "dopo l'attesa");
+            rilascia.join();
+            // thread interrotto mentre aspetta il blocco
+            Files.createFile(dir.resolve("main.lock"));
+            Throwable[] visto = new Throwable[1];
+            Thread t = new Thread(() -> {
+                try { r.cas("main", "b", "c"); } catch (Throwable e) { visto[0] = e; }
+            });
+            t.start();
+            Thread.sleep(100);
+            t.interrupt();
+            t.join();
+            ok(visto[0] instanceof IOException, "interruzione -> IOException: " + visto[0]);
+            // blocco mai rilasciato: dopo la scadenza (5 s) errore
+            fallisce(() -> r.cas("main", "b", "c"), "bloccato");
+            Files.delete(dir.resolve("main.lock"));
+        });
+        test("deposito: file con nome non supportato, genitore non aggiornato", () -> {
+            Path p = tmp();
+            Deposito d = Deposito.inizializza(p);
+            scrivi(p.resolve("a"), "1");
+            fallisce(() -> d.aggiungiFile(new TreeMap<>(), "con\ttab", p.resolve("a")), "non supportato");
+            fallisce(() -> d.aggiungiFile(new TreeMap<>(), "con\na-capo", p.resolve("a")), "non supportato");
+            d.aggiungi(List.of(p.resolve("a")));
+            d.commit("base", "L");
+            scrivi(p.resolve("a"), "2");
+            d.aggiungi(List.of(p.resolve("a")));
+            fallisce(() -> d.commit("m", "L", null), "avanzato");
+            fallisce(() -> d.commit(null, "L"), "messaggio");
+            fallisce(() -> d.commit("m", "L\nX"), "autore non valido");
+        });
+        test("deposito: alberi, changeset e oggetti di tipo sbagliato o corrotti", () -> {
+            Path p = tmp();
+            Deposito d = Deposito.inizializza(p);
+            String blob = d.archivio.metti("blob", "x".getBytes());
+            fallisce(() -> d.appiattisci(blob), "non e' un albero");
+            fallisce(() -> d.leggiChangeset(blob), "non e' un changeset");
+            String albRotto = d.archivio.metti("albero", "xx".getBytes());
+            fallisce(() -> d.appiattisci(albRotto), "albero corrotto");
+            String vuoto = d.archivio.metti("albero", new byte[0]);
+            uguali(0, d.appiattisci(vuoto).size());
+            // changeset: intestazione senza spazio, senza albero, senza messaggio e con genitore/autore/data
+            String c1 = d.archivio.metti("changeset", "rotto".getBytes());
+            fallisce(() -> d.leggiChangeset(c1), "corrotto");
+            String c2 = d.archivio.metti("changeset", "autore x\n\nmsg".getBytes());
+            fallisce(() -> d.leggiChangeset(c2), "corrotto");
+            String c3 = d.archivio.metti("changeset", ("albero " + vuoto).getBytes());
+            uguali("", d.leggiChangeset(c3).messaggio());
+            // verifica di un deposito con albero vuoto e con alberi annidati
+            d.ref.cas(Deposito.RAMO, null, c3);
+            uguali(2, d.verifica());
+            uguali(List.of(c3), d.storia().stream().map(Deposito.Changeset::hash).toList());
+            uguali(List.of("A x", "D y", "M z"), Deposito.differenze(Map.of("y", "1", "z", "1", "w", "1"), Map.of("x", "1", "z", "2", "w", "1")));
+        });
+        test("deposito: aggiunta di cartelle, radice, sostituzioni e file spariti", () -> {
+            Path p = tmp();
+            Deposito d = Deposito.inizializza(p);
+            scrivi(p.resolve("src/a"), "1");
+            scrivi(p.resolve("src/b"), "2");
+            scrivi(p.resolve("top"), "3");
+            scrivi(p.resolve(".trama/extra"), "riservato");
+            d.aggiungi(List.of(p));
+            uguali(Set.of("src/a", "src/b", "top"), d.leggiIndice().keySet());
+            Files.delete(p.resolve("src/b"));
+            d.aggiungi(List.of(p.resolve("src")));
+            uguali(Set.of("src/a", "top"), d.leggiIndice().keySet());
+            Files.delete(p.resolve("top"));
+            d.aggiungi(List.of(p.resolve("top")));
+            uguali(Set.of("src/a"), d.leggiIndice().keySet());
+            Files.writeString(p.resolve(".trama/indice"), "senza-tab\nabc\tx\n");
+            uguali(Set.of("x"), d.leggiIndice().keySet());
+        });
+        test("cli: aiuto, argomenti sbagliati, diff e log", () -> {
+            Path p = tmp();
+            uguali(0, cli(p, "-h").codice());
+            uguali(0, cli(p, "help").codice());
+            uguali(2, cli(p, "commit", "-x", "m").codice());
+            uguali(2, cli(p, "commit", "-m", "a", "b").codice());
+            uguali(2, cli(p, "diff", "a", "b", "c").codice());
+            cli(p, "init");
+            scrivi(p.resolve("a"), "1");
+            cli(p, "add", "a");
+            String h1 = cli(p, "commit", "-m", "uno").out().trim();
+            scrivi(p.resolve("a"), "2");
+            cli(p, "add", "a");
+            Esito d1 = cli(p, "diff", h1);
+            ok(d1.out().contains("M a"), "indice contro changeset: " + d1.out());
+            Esito log = cli(p, "log");
+            ok(log.out().contains("changeset " + h1) && log.out().contains("Autore:"), "log");
+            uguali(1, cli(p, "diff", h1, "zz").codice());
+            uguali(0, cli(p, "verifica").codice());
+        });
         int ko = 0;
         for (var e : CASI.entrySet()) {
             try { e.getValue().esegui(); System.out.println("ok     " + e.getKey()); }
