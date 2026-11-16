@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Se usi questo software, citalo come segue."
+type: software
+title: "Trama"
+abstract: "Versionamento proprietario: archivio di oggetti immutabili indirizzati per hash, changeset, ref con compare-and-swap, riga di comando."
+version: 0.1.0
+date-released: "2026-10-31"
+authors:
+  - given-names: Alessandro
+    family-names: Maule
+    alias: Light
+repository-code: "https://github.com/LightYagami28/trama"
+keywords:
+  - "controllo di versione"
+  - "versionamento"
+  - "content-addressable"

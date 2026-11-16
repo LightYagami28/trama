@@ -55,5 +55,8 @@ Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 5. Commit economici, incrementali e senza lock; ref solo per `main` e rilasci.
 6. Copie di lavoro facoltative, parziali o virtuali.
 
+## Altri documenti
+[ROADMAP.md](ROADMAP.md), [FAQ.md](FAQ.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/README.md), [SUPPORT.md](SUPPORT.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Con `make` (vedi `Makefile`) si richiamano gli stessi script di build e test.
+
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi [LICENSE](LICENSE).
