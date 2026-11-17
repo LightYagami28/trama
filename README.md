@@ -60,3 +60,7 @@ Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi [LICENSE](LICENSE).
+
+## Documentazione
+
+[Indice documentazione](docs/README.md).
