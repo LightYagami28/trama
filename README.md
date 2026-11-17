@@ -45,7 +45,7 @@ Configurazione: variabile d'ambiente `TRAMA_AUTORE` (altrimenti il nome utente d
 Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 
 ## Documentazione
-[SPEC.md](SPEC.md) · [docs/architettura.md](docs/architettura.md) · [docs/sviluppo.md](docs/sviluppo.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
+[SPEC.md](SPEC.md) Â· [docs/architettura.md](docs/architettura.md) Â· [docs/sviluppo.md](docs/sviluppo.md) Â· [SECURITY.md](SECURITY.md) Â· [CHANGELOG.md](CHANGELOG.md)
 
 ## Principi (dal progetto)
 1. Client sempre connessi, dati scaricati su richiesta.
@@ -60,3 +60,8 @@ Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi [LICENSE](LICENSE).
+
+
+## Documentation
+
+- [Documentation index](docs/README.md)
