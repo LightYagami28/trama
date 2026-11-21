@@ -1,4 +1,5 @@
 # Trama
+![CI](https://github.com/LightYagami28/trama/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagami28/trama) ![Stars](https://img.shields.io/github/stars/LightYagami28/trama)
 
 Sistema di versionamento proprietario di Light, ispirato ai **principi** pubblicati da
 Anthropic per Scion (<https://www.anthropic.com/engineering/redesigning-source-control>).
