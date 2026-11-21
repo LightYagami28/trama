@@ -5,16 +5,23 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import java.util.zip.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** Archivio di oggetti immutabili indirizzati per hash (SHA-256 su "tipo lunghezza\0dati"), compressi con zlib. */
 public final class Archivio {
+    private static final Logger LOGGER = Logger.getLogger(Archivio.class.getName());
     public record Oggetto(String tipo, byte[] dati) {}
 
     private final Path radice;
 
-    public Archivio(Path radice) { this.radice = radice; }
+    public Archivio(Path radice) { this.radice = Objects.requireNonNull(radice, "radice"); }
 
     public static String hash(String tipo, byte[] dati) {
         try {
@@ -50,6 +57,31 @@ public final class Archivio {
     static void sposta(Path tmp, Path p) throws IOException {
         try { Files.move(tmp, p, StandardCopyOption.ATOMIC_MOVE); }
         catch (IOException e) { if (!Files.exists(p)) throw e; Files.deleteIfExists(tmp); }
+    }
+
+    /**
+     * Controllo di salute dell'archivio: verifica tutti gli oggetti presenti, anche quelli non
+     * raggiungibili da una ref, e restituisce gli hash-guasti (lista vuota = archivio integro).
+     * I file temporanei delle scritture in corso vengono ignorati.
+     */
+    public List<String> verificaIntegrita() throws IOException {
+        List<String> guasti = new ArrayList<>();
+        if (!Files.isDirectory(radice)) return guasti;
+        try (Stream<Path> w = Files.walk(radice)) {
+            for (Path f : w.filter(Files::isRegularFile).sorted().toList()) {
+                String nome = f.getFileName().toString();
+                if (nome.endsWith(".part") || nome.startsWith("tmp")) continue;
+                String h = f.getParent().getFileName().toString() + nome;
+                if (!h.matches("[0-9a-f]{64}")) continue;
+                try {
+                    leggi(h);
+                } catch (IOException e) {
+                    LOGGER.log(Level.WARNING, "oggetto corrotto {0}: {1}", new Object[] {h, e.getMessage()});
+                    guasti.add(h + ": " + e.getMessage());
+                }
+            }
+        }
+        return List.copyOf(guasti);
     }
 
     /** Legge l'oggetto e ne verifica l'integrita': l'hash ricalcolato deve coincidere. */
