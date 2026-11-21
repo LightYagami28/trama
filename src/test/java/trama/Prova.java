@@ -78,6 +78,27 @@ public final class Prova {
             fallisce(() -> a.leggi(h), "mancante");
             fallisce(() -> a.leggi("../x"), "hash non valido");
         });
+        test("archivio: verifica integrita' di tutti gli oggetti e CLI", () -> {
+            Path r = tmp();
+            Archivio a = new Archivio(r);
+            String buono = a.metti("blob", "uno".getBytes());
+            String rotto = a.metti("blob", "due".getBytes());
+            ok(a.verificaIntegrita().isEmpty(), "archivio integro");
+            Files.write(r.resolve(rotto.substring(0, 2)).resolve(rotto.substring(2)), new byte[] {1, 2, 3});
+            List<String> guasti = a.verificaIntegrita();
+            uguali(1, guasti.size());
+            ok(guasti.get(0).contains(rotto), "hash del guasto: " + guasti);
+            scrivi(r.resolve(buono.substring(0, 2)).resolve("tmp-in-corso.part"), "x");
+            uguali(1, a.verificaIntegrita().size());
+            Path p = tmp();
+            Deposito d = Deposito.inizializza(p);
+            scrivi(p.resolve("a"), "1");
+            d.aggiungi(List.of(p.resolve("a")));
+            d.commit("m", "L");
+            Esito e = cli(p, "verifica-archivio");
+            uguali(0, e.codice());
+            ok(e.out().contains("archivio integro"), e.out());
+        });
         test("archivio: contenuto sostituito con altro valido ma hash diverso e' rifiutato", () -> {
             Path r = tmp();
             Archivio a = new Archivio(r);
