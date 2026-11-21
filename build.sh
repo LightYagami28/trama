@@ -1,7 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Copyright (c) 2026 Light (Alessandro Maule). Tutti i diritti riservati. Software proprietario.
 # Uso: ./build.sh [build|test|clean]   (solo JDK: javac e jar, nessuna dipendenza)
-set -eu
+set -Eeuo pipefail
 cd "$(dirname "$0")"
 cmd="${1:-build}"
 case "$cmd" in
