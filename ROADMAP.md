@@ -1,8 +1,12 @@
 # Roadmap
 
-Stato: Trama è alla versione 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «Roadmap» di [SPEC.md](SPEC.md), riletta e confrontata con il codice il 2026-11-16; questo file ne è la vista corta.
+Stato: Trama è alla versione 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «Roadmap» di [SPEC.md](SPEC.md), riletta e confrontata con il codice il 2026-11-21; questo file ne è la vista corta.
 
 Decisione aperta: Java 27 (non LTS) in CI oppure LTS 25 in CI e nel README (SPEC.md). Il codice compila e supera i test con JDK 25.
+
+## Completato
+
+- `verifica-archivio` e `Archivio.verificaIntegrita()`: controllo di salute di tutti gli oggetti presenti, compresi quelli non raggiungibili da una ref, con codice d'uscita 1 e log dei guasti.
 
 ## Prossimi passi, in ordine di priorità
 
