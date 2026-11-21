@@ -3,7 +3,10 @@
 param([ValidateSet('build','test','clean')][string]$Cmd = 'build')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-Remove-Item -Recurse -Force out -ErrorAction SilentlyContinue
+if (Test-Path -LiteralPath 'out' -PathType Container) {
+    Remove-Item -LiteralPath 'out' -Recurse -Force -ErrorAction Stop
+    if (Test-Path -LiteralPath 'out') { throw 'impossibile rimuovere out' }
+}
 if ($Cmd -eq 'clean') { return }
 New-Item -ItemType Directory out/classes | Out-Null
 (Get-ChildItem src/main/java -Recurse -Filter *.java).FullName | Set-Content out/main.txt
