@@ -20,6 +20,7 @@ public final class Cli {
         "  diff [<changeset> [<changeset>]]",
         "                            indice contro main; indice contro un changeset; due changeset tra loro",
         "  verifica                  controlla l'integrita' degli oggetti raggiungibili da main",
+        "  verifica-archivio         controlla tutti gli oggetti presenti nell'archivio",
         "  --help                    questo testo",
         "Variabile d'ambiente: TRAMA_AUTORE (altrimenti il nome utente del sistema).",
         "Codici d'uscita: 0 ok, 1 errore, 2 uso errato.");
@@ -55,6 +56,12 @@ public final class Cli {
                     diff(Deposito.apri(cwd), a, out);
                 }
                 case "verifica" -> out.println("ok, " + Deposito.apri(cwd).verifica() + " oggetti verificati");
+                case "verifica-archivio" -> {
+                    List<String> guasti = Deposito.apri(cwd).archivio.verificaIntegrita();
+                    guasti.forEach(err::println);
+                    if (!guasti.isEmpty()) return 1;
+                    out.println("ok, archivio integro");
+                }
                 default -> { err.println("comando sconosciuto: " + a[0] + " (vedi --help)"); return 2; }
             }
             return 0;
