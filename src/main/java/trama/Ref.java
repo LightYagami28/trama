@@ -31,6 +31,12 @@ public final class Ref {
         while (true) { // il lock e' una creazione atomica di file, tenuta per un solo confronto+scrittura
             try { Files.createFile(lock); break; }
             catch (FileAlreadyExistsException e) {
+                try {
+                    if (Files.getLastModifiedTime(lock).toMillis() < System.currentTimeMillis() - 30_000L) {
+                        Files.deleteIfExists(lock);
+                        continue;
+                    }
+                } catch (IOException ignored) {}
                 if (System.nanoTime() > fine) throw new IOException("ref bloccato: " + nome);
                 try { Thread.sleep(2); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); throw new IOException(ie); }
             }
