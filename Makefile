@@ -1,4 +1,4 @@
-# Richiama gli script esistenti (trama: solo JDK 25, nessun altro strumento).
+# Richiama gli script esistenti (trama: solo JDK 26, nessun altro strumento).
 .PHONY: help build test clean version
 
 help:
