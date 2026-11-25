@@ -2,6 +2,9 @@
 package trama;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
@@ -28,26 +31,26 @@ public final class Ref {
         Path f = file(nome), lock = dir.resolve(nome + ".lock");
         Files.createDirectories(dir);
         long fine = System.nanoTime() + 5_000_000_000L;
-        while (true) { // il lock e' una creazione atomica di file, tenuta per un solo confronto+scrittura
-            try { Files.createFile(lock); break; }
-            catch (FileAlreadyExistsException e) {
-                try {
-                    if (Files.getLastModifiedTime(lock).toMillis() < System.currentTimeMillis() - 30_000L) {
-                        Files.deleteIfExists(lock);
-                        continue;
-                    }
-                } catch (IOException ignored) {}
+        // Il blocco e' un FileLock del sistema operativo sul file .lock: viene rilasciato
+        // dal kernel anche se il processo muore, quindi non esistono lock "vecchi" da
+        // rimuovere e non c'e' alcuna finestra tra controllo e cancellazione.
+        try (FileChannel canale = FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+            FileLock blocco = null;
+            while (blocco == null) {
+                try { blocco = canale.tryLock(); }
+                catch (OverlappingFileLockException e) { blocco = null; } // tenuto da un altro thread di questa JVM
+                if (blocco != null) break;
                 if (System.nanoTime() > fine) throw new IOException("ref bloccato: " + nome);
                 try { Thread.sleep(2); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); throw new IOException(ie); }
             }
+            try (FileLock tenuto = blocco) {
+                String attuale = leggi(nome);
+                if (atteso == null ? attuale != null : !atteso.equals(attuale)) return false;
+                Path tmp = dir.resolve(nome + ".tmp");
+                Files.writeString(tmp, nuovo + "\n", StandardCharsets.UTF_8);
+                Files.move(tmp, f, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                return tenuto.isValid();
+            }
         }
-        try {
-            String attuale = leggi(nome);
-            if (atteso == null ? attuale != null : !atteso.equals(attuale)) return false;
-            Path tmp = dir.resolve(nome + ".tmp");
-            Files.writeString(tmp, nuovo + "\n", StandardCharsets.UTF_8);
-            Files.move(tmp, f, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            return true;
-        } finally { Files.deleteIfExists(lock); }
     }
 }
