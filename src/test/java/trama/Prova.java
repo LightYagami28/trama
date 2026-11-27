@@ -2,8 +2,11 @@
 package trama;
 
 import java.io.*;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.nio.file.attribute.FileTime;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -331,19 +334,32 @@ public final class Prova {
             fallisce(() -> r.leggi("a b"), "non valido");
             ok(r.cas("main", null, "a"), "crea");
             ok(!r.cas("main", "zz", "b"), "atteso diverso dall'attuale");
+            // un file .lock rimasto da un processo morto (anche vecchio) non blocca: conta solo il FileLock
+            Files.setLastModifiedTime(dir.resolve("main.lock"), FileTime.fromMillis(0));
+            ok(r.cas("main", "a", "b"), "file .lock orfano ignorato");
             // blocco tenuto da un altro e rilasciato dopo poco: l'attesa riesce
-            Files.createFile(dir.resolve("main.lock"));
+            CountDownLatch preso = new CountDownLatch(1);
             Thread rilascia = new Thread(() -> {
-                try { Thread.sleep(150); Files.delete(dir.resolve("main.lock")); } catch (Exception e) { throw new IllegalStateException(e); }
+                try (FileChannel c = FileChannel.open(dir.resolve("main.lock"), StandardOpenOption.WRITE); FileLock l = c.lock()) {
+                    ok(l.isValid(), "lock preso"); preso.countDown(); Thread.sleep(150);
+                } catch (Exception e) { throw new IllegalStateException(e); }
             });
             rilascia.start();
-            ok(r.cas("main", "a", "b"), "dopo l'attesa");
+            preso.await();
+            ok(r.cas("main", "b", "c"), "dopo l'attesa");
             rilascia.join();
-            // thread interrotto mentre aspetta il blocco
-            Files.createFile(dir.resolve("main.lock"));
+            // blocco tenuto a lungo: interruzione e scadenza
+            CountDownLatch fermo = new CountDownLatch(1), tenuto = new CountDownLatch(1);
+            Thread tiene = new Thread(() -> {
+                try (FileChannel c = FileChannel.open(dir.resolve("main.lock"), StandardOpenOption.WRITE); FileLock l = c.lock()) {
+                    ok(l.isValid(), "lock preso"); tenuto.countDown(); fermo.await();
+                } catch (Exception e) { throw new IllegalStateException(e); }
+            });
+            tiene.start();
+            tenuto.await();
             Throwable[] visto = new Throwable[1];
             Thread t = new Thread(() -> {
-                try { r.cas("main", "b", "c"); } catch (Throwable e) { visto[0] = e; }
+                try { r.cas("main", "c", "d"); } catch (Throwable e) { visto[0] = e; }
             });
             t.start();
             Thread.sleep(100);
@@ -351,8 +367,10 @@ public final class Prova {
             t.join();
             ok(visto[0] instanceof IOException, "interruzione -> IOException: " + visto[0]);
             // blocco mai rilasciato: dopo la scadenza (5 s) errore
-            fallisce(() -> r.cas("main", "b", "c"), "bloccato");
-            Files.delete(dir.resolve("main.lock"));
+            fallisce(() -> r.cas("main", "c", "d"), "bloccato");
+            fermo.countDown();
+            tiene.join();
+            ok(r.cas("main", "c", "d"), "libero dopo il rilascio");
         });
         test("deposito: file con nome non supportato, genitore non aggiornato", () -> {
             Path p = tmp();
