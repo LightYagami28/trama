@@ -12,7 +12,7 @@ variables:
 build:
   stage: build
   image:
-    name: eclipse-temurin:26-jdk@sha256:a45ef8c9f6304700665c5a5ac7250122e951831593bfa95859c295aea67f7d16
+    name: eclipse-temurin:27-jdk@sha256:aa7488aba88894cbf34bd8f278353741e7382aaa8e53599a21b74dde45bf5351
     entrypoint: [""]
   script:
     - bash ./build.sh build
@@ -24,7 +24,7 @@ build:
 test:
   stage: test
   image:
-    name: eclipse-temurin:26-jdk@sha256:a45ef8c9f6304700665c5a5ac7250122e951831593bfa95859c295aea67f7d16
+    name: eclipse-temurin:27-jdk@sha256:aa7488aba88894cbf34bd8f278353741e7382aaa8e53599a21b74dde45bf5351
     entrypoint: [""]
   script:
     - bash ./build.sh test
