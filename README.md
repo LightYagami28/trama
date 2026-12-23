@@ -1,5 +1,5 @@
 # Trama
-![License](https://img.shields.io/github/license/LightYagami28/trama) ![Stars](https://img.shields.io/github/stars/LightYagami28/trama)
+![License](https://img.shields.io/github/license/LightYagami28/trama) ![Version](https://img.shields.io/badge/version-0.1.0-informational) ![Stars](https://img.shields.io/github/stars/LightYagami28/trama)
 
 Sistema di versionamento proprietario di Light, ispirato ai **principi** pubblicati da
 Anthropic per Scion (<https://www.anthropic.com/engineering/redesigning-source-control>).
@@ -66,6 +66,12 @@ Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 
 ## Documentazione
 [SPEC.md](SPEC.md) · [docs/architettura.md](docs/architettura.md) · [docs/sviluppo.md](docs/sviluppo.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [FAQ.md](FAQ.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [GLOSSARY.md](GLOSSARY.md) · [docs/adr/](docs/adr/README.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SUPPORT.md](SUPPORT.md) · [indice](docs/README.md). Con `make` (vedi `Makefile`) si richiamano gli stessi script di build e test.
+
+## Sicurezza
+Segnalazioni in privato con i canali di [SECURITY.md](SECURITY.md); non aprire issue pubbliche con dettagli sfruttabili.
+
+## Contribuire
+Cambiamenti non banali: prima una issue o una [Discussion](https://github.com/LightYagami28/trama/discussions). Ramo dedicato, commit firmati GPG, test aggiornati. Dettagli in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Crediti
 Autore e titolare: Light (Alessandro Maule). Vedi [AUTHORS.md](AUTHORS.md) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
