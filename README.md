@@ -1,5 +1,5 @@
 # Trama
-![CI](https://github.com/LightYagami28/trama/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagami28/trama) ![Stars](https://img.shields.io/github/stars/LightYagami28/trama)
+![License](https://img.shields.io/github/license/LightYagami28/trama) ![Stars](https://img.shields.io/github/stars/LightYagami28/trama)
 
 Sistema di versionamento proprietario di Light, ispirato ai **principi** pubblicati da
 Anthropic per Scion (<https://www.anthropic.com/engineering/redesigning-source-control>).
@@ -21,15 +21,17 @@ Non ancora implementato (vedi [SPEC.md](SPEC.md), sezione Roadmap): server, cach
 protocollo di rete, copie di lavoro parziali/virtuali, coda d'integrazione, accessi e
 audit, ponte con git, dati derivati (blame ecc.), sorveglianti.
 
+Non pubblicato: nessun rilascio ufficiale oltre al nucleo v0.1.0.
+
 ## Requisiti
-JDK 27 (provato con Temurin 27). Il codice compila anche con JDK 25 LTS (vedi SPEC.md). Nient'altro: niente Maven, Gradle o librerie.
+JDK 27 (provato con Temurin 27, usato anche dalla CI). Il codice compila anche con JDK 25 LTS (vedi SPEC.md). Nient'altro: niente Maven, Gradle o librerie.
 
 ## Compilare e provare
 ```sh
 ./build.sh test        # Linux, macOS, Git Bash
 ./build.ps1 test       # Windows PowerShell
 ```
-Produce `out/trama.jar`. `build` compila senza test; `clean` ripulisce.
+Produce `out/trama.jar`. `build` compila senza test; `clean` ripulisce. La CI GitLab (`.gitlab-ci.yml`) esegue `build.sh build`, `build.sh test` e l'analisi SAST su JDK 27 Temurin.
 
 ## Uso
 ```sh
@@ -45,8 +47,14 @@ java -jar out/trama.jar --help
 Configurazione: variabile d'ambiente `TRAMA_AUTORE` (altrimenti il nome utente del sistema).
 Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 
-## Documentazione
-[SPEC.md](SPEC.md) Â· [docs/architettura.md](docs/architettura.md) Â· [docs/sviluppo.md](docs/sviluppo.md) Â· [SECURITY.md](SECURITY.md) Â· [CHANGELOG.md](CHANGELOG.md)
+## Struttura
+| Percorso | Ruolo |
+|---|---|
+| `src/main/java/trama` | codice del client CLI |
+| `src/test/java/trama` | test (classe `trama.Prova`, senza framework esterni) |
+| `build.sh`, `build.ps1`, `Makefile` | compilazione, test e pulizia |
+| `docs/` | architettura, sviluppo, indice e ADR |
+| `out/` | artefatti di build (ignorata da git) |
 
 ## Principi (dal progetto)
 1. Client sempre connessi, dati scaricati su richiesta.
@@ -56,12 +64,11 @@ Codici d'uscita: 0 ok, 1 errore, 2 uso errato.
 5. Commit economici, incrementali e senza lock; ref solo per `main` e rilasci.
 6. Copie di lavoro facoltative, parziali o virtuali.
 
-## Altri documenti
-[ROADMAP.md](ROADMAP.md), [FAQ.md](FAQ.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/README.md), [SUPPORT.md](SUPPORT.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Con `make` (vedi `Makefile`) si richiamano gli stessi script di build e test.
+## Documentazione
+[SPEC.md](SPEC.md) · [docs/architettura.md](docs/architettura.md) · [docs/sviluppo.md](docs/sviluppo.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [FAQ.md](FAQ.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md) · [GLOSSARY.md](GLOSSARY.md) · [docs/adr/](docs/adr/README.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SUPPORT.md](SUPPORT.md) · [indice](docs/README.md). Con `make` (vedi `Makefile`) si richiamano gli stessi script di build e test.
+
+## Crediti
+Autore e titolare: Light (Alessandro Maule). Vedi [AUTHORS.md](AUTHORS.md) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi [LICENSE](LICENSE).
-
-## Documentazione
-
-- [Indice documentazione](docs/README.md)
