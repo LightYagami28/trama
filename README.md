@@ -1,5 +1,5 @@
 # Trama
-![License](https://img.shields.io/github/license/LightYagami28/trama) ![Version](https://img.shields.io/badge/version-0.1.0-informational) ![Stars](https://img.shields.io/github/stars/LightYagami28/trama)
+![Linguaggio](https://img.shields.io/badge/Linguaggio-Java-b07219) ![Licenza](https://img.shields.io/badge/Licenza-Proprietaria-red) ![Versione](https://img.shields.io/badge/Versione-0.1.0-blue)
 
 Sistema di versionamento proprietario di Light, ispirato ai **principi** pubblicati da
 Anthropic per Scion (<https://www.anthropic.com/engineering/redesigning-source-control>).
